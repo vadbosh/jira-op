@@ -1,3 +1,4 @@
+// installed-by: jira-op — /home/repos/jira-op/install.sh, github.com/vadbosh/jira-op
 import { spawn } from "node:child_process"
 import { accessSync, constants } from "node:fs"
 import type { Plugin } from "@opencode-ai/plugin"
