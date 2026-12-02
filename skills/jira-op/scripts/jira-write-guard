@@ -180,8 +180,14 @@ def _strip_heredocs(cmd):
 
 
 def _substitutions(cmd):
-    """Bodies of `…` and $(…) outside single quotes: bash runs them as commands."""
-    out, i, n = [], 0, len(cmd)
+    """(bodies, outer): the bodies of `…` and $(…) outside single quotes, which
+    bash runs as commands, and cmd with each body replaced by `_`.
+
+    bash parses a body in a context of its own, even inside double quotes, so
+    the outer command is split without it: `"$(rg 'a\\"b' f)"` is balanced for
+    bash, but read as one string its `\\"` closes the double quote, and the
+    unparsable rest turned a read into a write (F690)."""
+    out, parts, last, i, n = [], [], 0, 0, len(cmd)
     single = double = False
     while i < n:
         c = cmd[i]
@@ -197,6 +203,8 @@ def _substitutions(cmd):
             while j < n and cmd[j] != "`":
                 j += 2 if cmd[j] == "\\" else 1
             out.append(cmd[i + 1:j])
+            parts.append(cmd[last:i] + "`_`")
+            last = min(j + 1, n)
             i = j
         elif not single and cmd.startswith("$(", i) and not cmd.startswith("$((", i):
             depth, j = 1, i + 2
@@ -204,9 +212,11 @@ def _substitutions(cmd):
                 depth += {"(": 1, ")": -1}.get(cmd[j], 0)
                 j += 1
             out.append(cmd[i + 2:j - 1 if depth == 0 else j])
+            parts.append(cmd[last:i] + "$(_)")
+            last = j
             i = j - 1
         i += 1
-    return out
+    return out, "".join(parts) + cmd[last:]
 
 
 def _segments(cmd):
@@ -482,7 +492,8 @@ def _scan(cmd, depth, ctx):
     cmd = re.sub(r"\\\r?\n", " ", cmd)  # a `\`-continued line is one command
     write = False
     if depth < MAX_DEPTH:
-        for sub in _substitutions(cmd):
+        subs, cmd = _substitutions(cmd)
+        for sub in subs:
             write |= _scan(sub, depth + 1, ctx)
     try:
         segments = _segments(cmd)

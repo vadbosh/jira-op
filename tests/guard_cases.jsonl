@@ -146,3 +146,6 @@
 {"want":2,"name":"F357: a heredoc does not hide J=jira after it","cmd":"cat > /tmp/n.md <<'EOF'\nnotes\nEOF\nJ=jira; $J issue move OP-1 Done"}
 {"want":2,"name":"F357: a heredoc mentioning Jira, then a real write","cmd":"cat > /tmp/n.md <<'EOF'\nJira notes\nEOF\njira issue move OP-1 Done"}
 {"want":2,"name":"F357: an unterminated heredoc stays a mention","cmd":"cat <<EOF\nJira text with no terminator\n$K sync"}
+{"want":0,"name":"F690: \\\" inside $( ) inside double quotes, then a GET","cmd":"echo \"n: $(rg -c 'class=\\\\\"error' /tmp/a.json || echo 0)\"; curl -s \"$B/rest/api/2/issue/OP-1?fields=x\""}
+{"want":2,"name":"F690: the same substitution does not hide a write after it","cmd":"echo \"n: $(rg -c 'class=\\\\\"error' /tmp/a.json)\"; jira issue move OP-1 Done"}
+{"want":2,"name":"F690: a write inside that substitution","cmd":"echo \"n: $(rg -c 'x\\\\\"y' /tmp/a; jira issue move OP-1 Done)\""}
