@@ -184,7 +184,7 @@ which is every command an assistant runs. `--no-input` does not cover it
 `</dev/null` to `issue create`, `issue edit` and `comment add`, or use the REST
 path in `references/create-task.md`.
 
-## Two workflows this project actually uses
+## Workflows this project uses
 
 | Task | Reference |
 |---|---|
@@ -194,7 +194,7 @@ path in `references/create-task.md`.
 | Write a ticket someone else can execute — body, acceptance criteria, evidence comment | `references/ticket-writing.md` |
 | Add a continuation to an existing ticket — comment plus the Key details it made stale | `references/ticket-writing.md`, "When the work continues" |
 
-The last two are project-agnostic: they hold no <PROJECT>-specific ids and work for
+The last three are project-agnostic: they hold no <PROJECT>-specific ids and work for
 any Jira project on this site.
 
 Decisions in this project are written as `Update <YYYY-MM-DD>:` lines inside
